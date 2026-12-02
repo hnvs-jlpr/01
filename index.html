@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Feedback data</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f4f6f9;--card:#fff;--ink:#172033;--muted:#667085;--line:#e4e8ef;--accent:#0f6b66;--accent-hover:#0b5753;--accent-soft:#e2f1ef;--danger:#b42318;--danger-soft:#fdeceb}
+  @media (prefers-color-scheme:dark){:root{--bg:#0d121b;--card:#161d2b;--ink:#e8ecf3;--muted:#98a2b3;--line:#27324a;--accent:#3fb3aa;--accent-hover:#5cc6be;--accent-soft:#14312f;--danger:#f4857b;--danger-soft:#3a1c1a}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;padding:28px 16px 48px;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto}
+  .head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+  h1{margin:0;font-size:1.7rem;letter-spacing:-.025em}
+  .sub{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+  .stats{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .chip{display:inline-flex;align-items:baseline;gap:6px;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:.85rem;font-weight:600}
+  .chip b{font-size:1rem}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  #q{min-width:240px}
+  button{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;cursor:pointer;transition:background .15s}
+  @media (prefers-color-scheme:dark){button{color:#08201e}}
+  button:hover{background:var(--accent-hover)}
+  button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  button.ghost:hover{background:var(--card)}
+  .bulk{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+  .bulk input{flex:1;min-width:220px;border-color:transparent;background:transparent}
+  button.bulkbtn{background:var(--danger-soft);border-color:transparent;color:var(--danger)}
+  button.bulkbtn:hover{background:var(--danger);color:#fff}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 16px 40px -20px rgba(16,24,40,.25)}
+  apex-grid{width:100%;min-height:480px;max-width:100%}
+  .status{margin:10px 12px 8px;color:var(--muted);font-size:.86rem}
+  .banner{margin-bottom:12px;padding:12px 14px;border-radius:10px;background:var(--danger-soft);color:var(--danger);font-size:.92rem}
+  .login{max-width:420px;margin:12vh auto 0;text-align:center;padding:36px 28px}
+  .form{display:grid;gap:10px;text-align:left}
+  [hidden]{display:none!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <section class="panel login" id="login">
+    <h1>Feedback data</h1>
+    <p class="sub" style="margin-bottom:20px">Sign in to view submissions.</p>
+    <div class="form">
+      <input id="user" type="text" placeholder="Username" autocomplete="username" aria-label="Username">
+      <input id="pass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+      <button id="signin" type="button">Sign in</button>
+    </div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="head">
+      <div>
+        <h1>Feedback data</h1>
+        <p class="sub" id="who">Live from Firebase</p>
+        <div class="stats"><span class="chip"><b id="statTotal">0</b> total</span><span class="chip"><b id="statShown">0</b> showing</span></div>
+      </div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="Search all columns…" aria-label="Search">
+        <button id="export" type="button">Export to Excel</button>
+        <button id="signout" type="button" class="ghost">Sign out</button>
+      </div>
+    </div>
+    <div class="bulk">
+      <input id="bulk" type="text" placeholder="Delete by #, e.g. 20-30, 45, 12" aria-label="Row numbers to delete">
+      <button id="bulkDel" type="button" class="bulkbtn">Delete by #</button>
+    </div>
+    <div class="panel">
+      <apex-grid id="grid"></apex-grid>
+      <p class="status" id="status">Loading…</p>
+    </div>
+  </section>
+
+  <div class="banner" id="banner" role="alert" hidden style="margin-top:16px"></div>
+</div>
+
+<script type="module">
+import { ApexGrid } from "https://cdn.jsdelivr.net/npm/apex-grid@3.2.0/+esm";
+import { html } from "https://cdn.jsdelivr.net/npm/lit@3/+esm";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, query, orderBy, onSnapshot, doc, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+ApexGrid.register();
+const darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+const applyTheme = () => $("grid").setAttribute("theme", darkMq.matches ? "dark" : "light");
+
+// Same project the feedback form saves to
+const firebaseConfig = {
+  apiKey: "AIzaSyD4wOgsvUq3BAMIeC-rBkmBHPik78FhA-I",
+  authDomain: "feedback-site-opera.firebaseapp.com",
+  projectId: "feedback-site-opera",
+  storageBucket: "feedback-site-opera.firebasestorage.app",
+  messagingSenderId: "169481890397",
+  appId: "1:169481890397:web:af16bd78e48f8bc4753bb4"
+};
+
+// Typing may / may signs in as may@feedback.app with password "may_feedback"
+const EMAIL_DOMAIN = "@feedback.app";
+const PASS_SUFFIX = "_feedback";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const $ = (id) => document.getElementById(id);
+applyTheme(); darkMq.addEventListener("change", applyTheme);
+const grid = $("grid"), statusEl = $("status"), banner = $("banner");
+let allRows = [], shownRows = [], unsub = null;
+
+function showError(msg) { banner.textContent = msg; banner.hidden = false; }
+
+async function removeRow(r) {
+  if (!confirm("Delete feedback from " + r.name + "? This can't be undone.")) return;
+  try {
+    await deleteDoc(doc(db, "feedback", r.id));
+    banner.hidden = true;
+  } catch (err) {
+    console.error(err);
+    showError(err.code === "permission-denied"
+      ? "Permission denied. Check your Firestore rules allow this account to delete."
+      : "Couldn't delete (" + (err.code || "error") + ").");
+  }
+}
+
+const esc = (v) => String(v == null ? "" : v);
+const initials = (n) => esc(n).trim().split(/\s+/).slice(0, 2).map((w) => w[0] || "").join("").toUpperCase() || "?";
+const hue = (n) => { let h = 0; for (const c of esc(n)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const TRASH = html`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0l1 14h8l1-14M10 11v6M14 11v6"/></svg>`;
+
+grid.columns = [
+  { key: "no", headerText: "#", type: "number", width: "64px", sort: true, resizable: true,
+    cellTemplate: (p) => html`<span style="color:var(--muted);font-weight:600">${p.row.data.no}</span>` },
+  { key: "name", headerText: "Name", width: "200px", sort: true, filter: true, resizable: true,
+    cellTemplate: (p) => html`<span style="display:flex;align-items:center;gap:10px;min-width:0">
+      <span style="flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;color:#fff;background:hsl(${hue(p.row.data.name)} 55% 42%)">${initials(p.row.data.name)}</span>
+      <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.row.data.name}</span></span>` },
+  { key: "email", headerText: "Email", width: "230px", sort: true, filter: true, resizable: true,
+    cellTemplate: (p) => html`<a href="mailto:${p.row.data.email}" style="color:var(--accent);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${p.row.data.email}</a>` },
+  { key: "message", headerText: "Message", width: "360px", sort: true, filter: true, resizable: true,
+    cellTemplate: (p) => html`<span title=${p.row.data.message} style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)">${p.row.data.message}</span>` },
+  { key: "date", headerText: "Received", width: "160px", sort: true, filter: true, resizable: true,
+    cellTemplate: (p) => html`<span style="color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap">${p.row.data.date}</span>` },
+  { key: "id", headerText: "", width: "84px",
+    cellTemplate: (p) => html`<button type="button" title="Delete" aria-label="Delete feedback" @click=${() => removeRow(p.row.data)}
+      @mouseenter=${(e) => { e.currentTarget.style.background = "var(--danger)"; e.currentTarget.style.color = "#fff"; }}
+      @mouseleave=${(e) => { e.currentTarget.style.background = "var(--danger-soft)"; e.currentTarget.style.color = "var(--danger)"; }}
+      style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;border:0;border-radius:8px;background:var(--danger-soft);color:var(--danger);font:600 .8rem inherit;cursor:pointer">${TRASH}</button>` }
+];
+
+
+function fitGrid() {
+  grid.style.height = Math.max(480, window.innerHeight - 340) + "px";
+  requestAnimationFrame(() => {
+    grid.requestUpdate?.();
+    window.dispatchEvent(new Event("resize"));
+    if (grid.data && grid.data.length) grid.data = [...grid.data];
+  });
+}
+window.addEventListener("resize", () => { if (!$("app").hidden) grid.style.height = Math.max(480, window.innerHeight - 340) + "px"; });
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const rows = q
+    ? allRows.filter((r) => [r.date, r.name, r.email, r.message].some((v) => String(v).toLowerCase().includes(q)))
+    : allRows;
+  grid.data = rows;
+  shownRows = rows;
+  if (!$("app").hidden) requestAnimationFrame(() => grid.requestUpdate?.());
+  statusEl.textContent = "Showing " + rows.length + " of " + allRows.length + " messages";
+  $("statTotal").textContent = allRows.length; $("statShown").textContent = rows.length;
+}
+
+const p2 = (n) => String(n).padStart(2, "0");
+const fmtDate = (d) => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + " " + p2(d.getHours()) + ":" + p2(d.getMinutes());
+
+function startListening() {
+  const qy = query(collection(db, "feedback"), orderBy("ts", "desc"));
+  unsub = onSnapshot(qy, (snap) => {
+    banner.hidden = true;
+    allRows = snap.docs.map((d, i) => {
+      const x = d.data();
+      return {
+        id: d.id,
+        no: snap.size - i,
+        date: x.ts && x.ts.toDate ? fmtDate(x.ts.toDate()) : "",
+        name: x.name || "",
+        email: x.email || "",
+        message: x.message || ""
+      };
+    });
+    render();
+  }, (err) => {
+    console.error(err);
+    statusEl.textContent = "";
+    showError(err.code === "permission-denied"
+      ? "Permission denied. Update your Firestore rules to allow this account to read 'feedback'."
+      : "Couldn't load data (" + (err.code || "error") + ").");
+  });
+}
+
+onAuthStateChanged(auth, (user) => {
+  if (unsub) { unsub(); unsub = null; }
+  allRows = [];
+  if (user) {
+    $("login").hidden = true; $("app").hidden = false;
+    fitGrid();
+    $("who").textContent = "Signed in as " + (user.email || "").replace(EMAIL_DOMAIN, "");
+    statusEl.textContent = "Loading…";
+    startListening();
+  } else {
+    $("app").hidden = true; $("login").hidden = false;
+  }
+});
+
+function doSignIn() {
+  banner.hidden = true;
+  const u = $("user").value.trim().toLowerCase();
+  const p = $("pass").value;
+  if (!u || !p) { showError("Enter username and password."); return; }
+  signInWithEmailAndPassword(auth, u + EMAIL_DOMAIN, p + PASS_SUFFIX).catch((err) => {
+    console.error(err);
+    showError(["auth/invalid-credential", "auth/wrong-password", "auth/user-not-found"].includes(err.code)
+      ? "Wrong username or password."
+      : "Sign-in failed (" + (err.code || "error") + ").");
+  });
+}
+
+$("signin").addEventListener("click", doSignIn);
+$("pass").addEventListener("keydown", (e) => { if (e.key === "Enter") doSignIn(); });
+$("user").addEventListener("keydown", (e) => { if (e.key === "Enter") $("pass").focus(); });
+$("signout").addEventListener("click", () => { $("pass").value = ""; signOut(auth); });
+$("q").addEventListener("input", render);
+
+function parseNumbers(text) {
+  const nums = new Set();
+  for (const part of text.split(",").map((t) => t.trim()).filter(Boolean)) {
+    let m;
+    if ((m = part.match(/^(\d+)$/))) nums.add(+m[1]);
+    else if ((m = part.match(/^(\d+)\s*-\s*(\d+)$/))) {
+      const a = +m[1], b = +m[2];
+      for (let n = Math.min(a, b); n <= Math.max(a, b); n++) nums.add(n);
+    } else return null;
+  }
+  return nums;
+}
+
+$("bulkDel").addEventListener("click", async () => {
+  banner.hidden = true;
+  const text = $("bulk").value.trim();
+  if (!text) { showError("Enter row numbers, e.g. 20-30, 45, 12."); return; }
+  const nums = parseNumbers(text);
+  if (!nums || !nums.size) { showError("Couldn't read that. Use numbers and ranges separated by commas, e.g. 20-30, 45, 12."); return; }
+  const targets = allRows.filter((r) => nums.has(r.no));
+  if (!targets.length) { showError("No rows match those numbers."); return; }
+  if (!confirm("Delete " + targets.length + " message" + (targets.length === 1 ? "" : "s") + " (#" + targets.map((r) => r.no).sort((a, b) => a - b).join(", #") + ")? This can't be undone.")) return;
+  try {
+    for (let i = 0; i < targets.length; i += 400) {
+      const batch = writeBatch(db);
+      targets.slice(i, i + 400).forEach((r) => batch.delete(doc(db, "feedback", r.id)));
+      await batch.commit();
+    }
+    $("bulk").value = "";
+    statusEl.textContent = "Deleted " + targets.length + " message" + (targets.length === 1 ? "" : "s") + ".";
+  } catch (err) {
+    console.error(err);
+    showError(err.code === "permission-denied"
+      ? "Permission denied. Check your Firestore rules allow this account to delete."
+      : "Couldn't delete (" + (err.code || "error") + ").");
+  }
+});
+
+$("export").addEventListener("click", () => {
+  if (!shownRows.length) { showError("No rows to export."); return; }
+  if (typeof XLSX === "undefined") { showError("Excel library failed to load. Check your internet connection."); return; }
+  banner.hidden = true;
+  const data = shownRows.map((r) => ({ "#": r.no, "Date": r.date, "Name": r.name, "Email": r.email, "Message": r.message }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  ws["!cols"] = [{ wch: 6 }, { wch: 22 }, { wch: 22 }, { wch: 30 }, { wch: 70 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Feedback");
+  const d = new Date();
+  const stamp = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  XLSX.writeFile(wb, "feedback-" + stamp + ".xlsx");
+});
+</script>
+</body>
+</html>
