@@ -52,19 +52,38 @@
   --docusaurus-highlighted-code-line-bg: rgba(215, 255, 100, 0.12);
 }
 
-/* ---------- Navbar ---------- */
+/* ---------- Navbar: image background ---------- */
 .navbar {
+  background-color: transparent;
   box-shadow: none;
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
 }
 
-[data-theme='dark'] .navbar {
-  border-bottom-color: #4a2f5a;
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: url('../../static/img/top.png');
+  background-size: cover;
+  background-position: center;
+}
+
+/* White text on the image */
+.navbar__title,
+.navbar__link,
+.navbar .clean-btn {
+  color: #ffffff;
 }
 
 .navbar__title {
   font-weight: 700;
   letter-spacing: -0.01em;
+}
+
+.navbar__link:hover,
+.navbar__link--active {
+  color: #d7ff64;
 }
 
 /* ---------- Sidebar ---------- */
@@ -85,6 +104,10 @@
 /* ---------- Links ---------- */
 [data-theme='dark'] a:hover {
   color: #de5fe9;
+}
+
+[data-theme='dark'] .navbar a:hover {
+  color: #d7ff64;
 }
 
 [data-theme='dark'] .table-of-contents__link--active {
@@ -108,8 +131,17 @@
 }
 
 /* ---------- Search box (local search plugin) ---------- */
+.navbar__search-input {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+}
+
+.navbar__search-input::placeholder {
+  color: rgba(255, 255, 255, 0.75);
+}
+
 [data-theme='dark'] .navbar__search-input {
-  background-color: #34203f;
+  background-color: rgba(52, 32, 63, 0.7);
   color: #f3eaf7;
 }
 

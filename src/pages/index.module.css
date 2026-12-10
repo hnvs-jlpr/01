@@ -1,18 +1,27 @@
 .hero {
-  padding: 6rem 0 5rem;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 6rem 0;
   text-align: center;
-  background: var(--ifm-background-color);
-  border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.heroInner {
+  width: 100%;
 }
 
 .title {
   font-size: 3.5rem;
   letter-spacing: -0.02em;
+  color: #ffffff;
 }
 
 .subtitle {
   font-size: 1.4rem;
-  color: var(--ifm-color-emphasis-700);
+  color: #f0e6f5;
   margin-bottom: 2rem;
 }
 
@@ -23,23 +32,13 @@
   flex-wrap: wrap;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
+.outlineButton {
+  color: #ffffff;
+  border-color: #ffffff;
 }
 
-.card {
-  padding: 1.5rem;
-  border: 1px solid var(--ifm-color-emphasis-300);
-  border-radius: var(--ifm-global-radius);
-  color: inherit;
-  transition: border-color 0.15s, transform 0.15s;
-}
-
-.card:hover {
-  border-color: var(--ifm-color-primary);
-  transform: translateY(-2px);
-  text-decoration: none;
-  color: inherit;
+.outlineButton:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border-color: #ffffff;
 }
