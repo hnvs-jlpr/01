@@ -121,7 +121,10 @@ $$
 LCL_S = B_3 \bar{S}
 $$
 
-<iframe src="/01/page05/chart.html" width="100%" height="400px" style="border:none;"></iframe>
+<iframe src="/01/page05/chart.html" width="100%" height="400" style="border:none;"></iframe>
+
+<a href="/01/page05/chart.html" target="_blank">Open chart directly</a>
+
 
 ## 5. Within-Subgroup Sigma Estimates
 

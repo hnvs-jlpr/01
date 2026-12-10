@@ -1,43 +1,45 @@
 import type {ReactNode} from 'react';
-import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Layout from '@theme/Layout';
-import HomepageFeatures from '@site/src/components/HomepageFeatures';
-import Heading from '@theme/Heading';
-
 import styles from './index.module.css';
 
-function HomepageHeader() {
-  const {siteConfig} = useDocusaurusContext();
-  return (
-    <header className={clsx('hero hero--primary', styles.heroBanner)}>
-      <div className="container">
-        <Heading as="h1" className="hero__title">
-          {siteConfig.title}
-        </Heading>
-        <p className="hero__subtitle">{siteConfig.tagline}</p>
-        <div className={styles.buttons}>
-          <Link
-            className="button button--secondary button--lg"
-            to="/docs/intro">
-            Docusaurus Tutorial - 5min ⏱️
-          </Link>
-        </div>
-      </div>
-    </header>
-  );
-}
+const DOC_PATH = '/docs/tutorial-basics/control_charts';
+
+const cards = [
+  {title: 'Control Charts', text: 'X-bar, R and S charts with formulas.', to: DOC_PATH},
+  {title: 'Capability', text: 'Cp, Cpk, Pp and Ppk explained.', to: DOC_PATH},
+];
 
 export default function Home(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
   return (
-    <Layout
-      title={`Hello from ${siteConfig.title}`}
-      description="Description will go into a meta tag in <head />">
-      <HomepageHeader />
-      <main>
-        <HomepageFeatures />
+    <Layout title={siteConfig.title} description="My documentation site">
+      <header className={styles.hero}>
+        <div className="container">
+          <h1 className={styles.title}>{siteConfig.title}</h1>
+          <p className={styles.subtitle}>{siteConfig.tagline}</p>
+          <div className={styles.buttons}>
+            <Link className="button button--primary button--lg" to={DOC_PATH}>
+              Get started
+            </Link>
+            <Link
+              className="button button--outline button--primary button--lg"
+              href="https://sites.google.com/view/index0110/">
+              Other
+            </Link>
+          </div>
+        </div>
+      </header>
+      <main className="container margin-vert--xl">
+        <div className={styles.grid}>
+          {cards.map((c) => (
+            <Link key={c.title} to={c.to} className={styles.card}>
+              <h3>{c.title}</h3>
+              <p>{c.text}</p>
+            </Link>
+          ))}
+        </div>
       </main>
     </Layout>
   );
