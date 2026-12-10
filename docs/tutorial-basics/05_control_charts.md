@@ -7,9 +7,9 @@ For a process monitored across $k$ subgroups, where each subgroup contains $n$ o
 * **Subgroup Sample Size:** $n$
 * **Subgroup Count:** $k$
 
-## 2. X-bar ($\bar{X}$) Chart
+## 2. X-bar Chart
 
-Monitors the central tendency of the process over time.
+Monitors the central tendency of the process over time. The plotted statistic is the subgroup mean $\bar{X}$.
 
 ### Subgroup Mean
 
@@ -23,7 +23,9 @@ $$
 \bar{\bar{X}} = \frac{\sum_{j=1}^{k} \bar{X}_j}{k}
 $$
 
-### Control Limits Using Range ($\bar{R}$)
+### Control Limits Using Range
+
+Based on $\bar{R}$, the average subgroup range:
 
 $$
 UCL_{\bar{X}} = \bar{\bar{X}} + A_2 \bar{R}
@@ -37,7 +39,9 @@ $$
 LCL_{\bar{X}} = \bar{\bar{X}} - A_2 \bar{R}
 $$
 
-### Control Limits Using Standard Deviation ($\bar{S}$)
+### Control Limits Using Standard Deviation
+
+Based on $\bar{S}$, the average subgroup standard deviation:
 
 $$
 UCL_{\bar{X}} = \bar{\bar{X}} + A_3 \bar{S}
