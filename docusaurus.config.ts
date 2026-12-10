@@ -56,26 +56,12 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          // Remove this line to remove the "edit this page" links.
-          editUrl: 'https://github.com/hnvs-jlpr/01/tree/main/',
+          // "Edit this page" links are off (no editUrl set)
           remarkPlugins: [remarkMath],
           rehypePlugins: [rehypeKatex],
         },
-        blog: {
-          showReadingTime: true,
-          feedOptions: {
-            type: ['rss', 'atom'],
-            xslt: true,
-          },
-          // Remove this line to remove the "edit this page" links.
-          editUrl: 'https://github.com/hnvs-jlpr/01/tree/main/',
-          // Useful options to enforce blogging best practices
-          onInlineTags: 'warn',
-          onInlineAuthors: 'warn',
-          onUntruncatedBlogPosts: 'warn',
-          remarkPlugins: [remarkMath],
-          rehypePlugins: [rehypeKatex],
-        },
+        // Blog is turned off
+        blog: false,
         theme: {
           customCss: './src/css/custom.css',
         },
@@ -89,6 +75,13 @@ const config: Config = {
     colorMode: {
       respectPrefersColorScheme: true,
     },
+    // Sidebar: arrow button to hide/show it, and only one folder open at a time
+    docs: {
+      sidebar: {
+        hideable: true,
+        autoCollapseCategories: true,
+      },
+    },
     navbar: {
       title: 'My Site',
       logo: {
@@ -100,12 +93,11 @@ const config: Config = {
           type: 'docSidebar',
           sidebarId: 'tutorialSidebar',
           position: 'left',
-          label: 'Tutorial',
+          label: 'Tutorial - Label',
         },
-        {to: '/blog', label: 'Blog', position: 'left'},
         {
-          href: 'https://github.com/hnvs-jlpr/01',
-          label: 'GitHub',
+          href: 'https://sites.google.com/view/index0110/',
+          label: 'Other',
           position: 'right',
         },
       ],
@@ -114,46 +106,16 @@ const config: Config = {
       style: 'dark',
       links: [
         {
-          title: 'Docs',
-          items: [
-            {
-              label: 'Tutorial',
-              to: '/docs/intro',
-            },
-          ],
-        },
-        {
-          title: 'Community',
-          items: [
-            {
-              label: 'Stack Overflow',
-              href: 'https://stackoverflow.com/questions/tagged/docusaurus',
-            },
-            {
-              label: 'Discord',
-              href: 'https://discordapp.com/invite/docusaurus',
-            },
-            {
-              label: 'X',
-              href: 'https://x.com/docusaurus',
-            },
-          ],
-        },
-        {
           title: 'More',
           items: [
             {
-              label: 'Blog',
-              to: '/blog',
-            },
-            {
-              label: 'GitHub',
-              href: 'https://github.com/hnvs-jlpr/01',
+              label: 'GoogleSite',
+              href: 'https://sites.google.com/view/index0110/',
             },
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} My Project, Inc. Built with Docusaurus.`,
+      copyright: `Copyright © ${new Date().getFullYear()} HNVS.`,
     },
     prism: {
       theme: prismThemes.github,

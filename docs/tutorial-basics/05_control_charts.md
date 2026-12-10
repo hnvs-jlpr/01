@@ -1,3 +1,9 @@
+---
+sidebar_position: 2.5
+---
+
+
+
 # Control Charts
 
 ## 1. Subgroup Metrics & Definitions
