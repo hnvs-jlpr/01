@@ -8,7 +8,7 @@ import rehypeKatex from 'rehype-katex';
 
 const config: Config = {
   title: 'My Site',
-  tagline: 'Welcome Foks Wagon...',
+  tagline: 'Welcome Folks Wagon...',
   favicon: 'img/myfavicon.png',
 
   // Future flags, see https://docusaurus.io/docs/api/docusaurus-config#future
