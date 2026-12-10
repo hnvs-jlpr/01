@@ -24,11 +24,6 @@ export default function Home(): ReactNode {
             <Link className="button button--primary button--lg" to={DOC_PATH}>
               Get started
             </Link>
-            <Link
-              className={`button button--outline button--lg ${styles.outlineButton}`}
-              href="https://sites.google.com/view/index0110/">
-              Other
-            </Link>
           </div>
         </div>
       </header>
