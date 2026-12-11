@@ -127,6 +127,11 @@ const config: Config = {
               label: 'GoogleSite',
               href: 'https://sites.google.com/view/index0110/',
             },
+            {
+              // Plain HTML file in static/feedback/ (use href with the /01/ prefix, not "to")
+              label: 'Feedback',
+              href: '/01/feedback/feedback-form.html',
+            },
           ],
         },
       ],
