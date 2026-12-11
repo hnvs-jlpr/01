@@ -5,7 +5,7 @@ import useBaseUrl from '@docusaurus/useBaseUrl';
 import Layout from '@theme/Layout';
 import styles from './index.module.css';
 
-const DOC_PATH = '/docs/tutorial-basics/control_charts';
+const DOC_PATH = '/docs/mixed-files/control_charts';
 
 export default function Home(): ReactNode {
   const {siteConfig} = useDocusaurusContext();
