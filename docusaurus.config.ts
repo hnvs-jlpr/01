@@ -19,11 +19,11 @@ const config: Config = {
   // Production URL of your site
   url: 'https://hnvs-jlpr.github.io',
   // Pathname under which your site is served (GitHub Pages: /<repo-name>/)
-  baseUrl: '/01/',
+  baseUrl: '/stuff/',
 
   // GitHub Pages deployment config
   organizationName: 'hnvs-jlpr', // GitHub user/org name
-  projectName: '01', // Repo name
+  projectName: 'stuff', // Repo name
   deploymentBranch: 'gh-pages',
   trailingSlash: false,
 
@@ -130,7 +130,7 @@ const config: Config = {
             {
               // Plain HTML file in static/feedback/ (use href with the /01/ prefix, not "to")
               label: 'Feedback',
-              href: 'https://hnvs-jlpr.github.io/01/feedback/feedback-form.html',
+              href: 'https://hnvs-jlpr.github.io/stuff/feedback/feedback-form.html',
             },
           ],
         },
