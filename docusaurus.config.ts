@@ -130,7 +130,7 @@ const config: Config = {
             {
               // Plain HTML file in static/feedback/ (use href with the /01/ prefix, not "to")
               label: 'Feedback',
-              href: '/01/feedback/feedback-form.html',
+              href: 'https://hnvs-jlpr.github.io/01/feedback/feedback-form.html',
             },
           ],
         },
