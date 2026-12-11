@@ -152,3 +152,8 @@
   --ifm-footer-link-color: #d7ff64;
   --ifm-footer-link-hover-color: #de5fe9;
 }
+
+/* Category page: show only the page name in each card */
+[class*='cardDescription'] {
+  display: none;
+}

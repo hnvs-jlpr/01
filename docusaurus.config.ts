@@ -108,7 +108,7 @@ const config: Config = {
           type: 'docSidebar',
           sidebarId: 'tutorialSidebar',
           position: 'left',
-          label: 'Tutorial - Label',
+          label: 'Crate',
         },
         {
           href: 'https://sites.google.com/view/index0110/',

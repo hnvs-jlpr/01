@@ -1,4 +1,4 @@
-# Finding Combinations according to the Target Parameters
+# Finding Combinations 
 
 Finding the correct combination of elements **A** to **E** based on dataset parameters to achieve the target values for **bl** and **con**.
 
